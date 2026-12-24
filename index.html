@@ -349,7 +349,7 @@ void main(){vec3 n=normalize(vN),V=uEye-vF;float D=length(V);V/=D;if(dot(n,V)<0.
  vec3 amb=mix(vec3(.045,.055,.095),vec3(.105,.155,.285),n.y*.5+.5)*ao;
  vec3 mo=vec3(.50,.66,1.)*1.05*nl*sh;
  if(k==9||(k==8&&vL.y<-1.)||k==7){amb+=vec3(.42,.25,.12)*(.35+.65*max(dot(n,normalize(vec3(.35,.35,.85))),0.));}
- if(uDyn>.5&&vL.y>12.)amb+=vec3(.95,.74,.56)*(.35+.65*max(dot(n,normalize(vec3(-.55,-.1,.8))),0.))+vec3(.30,.42,.75)*max(n.y,0.);
+ if(uDyn>1.5)amb+=vec3(.72,.54,.40)*(.30+.65*max(dot(n,normalize(vec3(-.55,-.1,.8))),0.))+vec3(.30,.42,.75)*max(n.y,0.);
  vec3 c=al*(amb*1.0+mo*.92+warm*1.25);
  float fr=pow(1.-max(dot(n,V),0.),4.);
  if(k==1||k==3||k==4){c+=vec3(.16,.24,.42)*fr*.35*ao;float g=vn(vL.xz*48.+vL.y*37.);float q=h1(floor(vL.xz*22.)+floor(vL.y*22.)+floor(dot(V,vec3(17.,11.,13.))*2.));c+=vec3(.8,.9,1.)*step(.9955,q)*(mo*1.6+warm)*1.7*step(float(k),3.5)*smoothstep(5.,11.,D/uL.w);}
@@ -498,16 +498,18 @@ function dive(f){ // f=0 outside the big globe, f=1 outside the small one: the s
   const w=1-.82*ss(.34,.5,f)*(1-ss(.86,.97,f)),a=yaw*w+Math.sin(clock*.22)*.10*w,b=pitch*w;const c=Math.cos(a),s=Math.sin(a);o=[o[0]*c+o[2]*s,o[1]+V.len(o)*b,o[2]*c-o[0]*s];
   const e=V.add(FIX,V.mul(o,k));return{e,l:V.add(FIX,V.mul(V.sub(L0,FIX),k)),foc:V.len(o)*k*.97,fov:FOV+(WIDE()-FOV)*ss(.30,.52,f)*(1-ss(.62,.90,f)),ap:.034*(1-.8*ss(.25,.48,f)*(1-ss(.72,.95,f)))}}
 const KEYS=[ // time, eye, look
- [3.4,[-.6,7.2,46],[0,4.5,10]],[5.4,[-.4,3.9,33],[.4,4.2,8]],[7.6,[.6,2.1,24.5],[-.2,4.6,0]],[9.8,[-1.4,1.9,16],[0,6.4,0]],[12,[-8.4,3.2,9.2],[0,6.6,0]],[14.4,[-11.2,6.2,-2.4],[1.5,7.6,0]],[16.8,[-5.4,10.2,-9.6],[1,9.6,2]],[19.2,[6.6,14.4,-8.2],[0,13.6,2]],[21.4,[13.6,17.2,8],[-3.5,13.5,-12]],[23.8,[7.6,15.6,21.5],[-1.5,17.5,-16]],[26.5,[0,14.6,27.5],[.6,25.8,-14]],[34.6,[0,13.6,29.8],[.6,26.2,-14]],[37,[-1.5,9.5,26.5],[1.6,8,0]],[39.5,[-.3,4.4,22.6],[2.2,2.2,8]],[42,[1.2,2.5,18.4],[2.5,1.4,11]]];
+ [3.4,[-.6,7.2,46],[0,4.5,10]],[5.4,[-.4,3.9,33],[.4,4.2,8]],[7.6,[.5,2.3,24.2],[-.9,4.0,4]],[9.6,[-.5,2.1,19.2],[.7,4.6,4]],[12,[-8.4,3.2,9.2],[0,6.6,0]],[14.4,[-11.2,6.2,-2.4],[1.5,7.6,0]],[16.8,[-5.4,10.2,-9.6],[1,9.6,2]],[19.2,[6.6,14.4,-8.2],[0,13.6,2]],[21.4,[13.6,17.2,8],[-3.5,13.5,-12]],[23.8,[7.6,15.6,21.5],[-1.5,17.5,-16]],[26.5,[0,14.6,27.5],[.6,25.8,-14]],[34.6,[0,13.6,29.8],[.6,26.2,-14]],[37,[-1.5,9.5,26.5],[1.6,8,0]],[39.5,[-.3,4.4,22.6],[2.2,2.2,8]],[42,[1.2,2.5,18.4],[2.5,1.4,11]]];
 function spline(t,j){let i=1;while(i<KEYS.length-2&&t>KEYS[i+1][0])i++;const a=KEYS[i-1],b=KEYS[i],c=KEYS[i+1],d=KEYS[Math.min(KEYS.length-1,i+2)],h=c[0]-b[0],u=clamp((t-b[0])/h,0,1),u2=u*u,u3=u2*u;
  return[0,1,2].map(q=>{const m0=(c[j][q]-a[j][q])/(c[0]-a[0])*h,m1=d===c?0:(d[j][q]-b[j][q])/(d[0]-b[0])*h;return(2*u3-3*u2+1)*b[j][q]+(u3-2*u2+u)*m0+(-2*u3+3*u2)*c[j][q]+(u3-u2)*m1})}
+const FLY=[[5.6,[-17,10.5,3]],[6.7,[-10.5,6.4,8.6]],[7.7,[-5.0,3.7,12.0]],[8.7,[-.6,2.75,14.2]],[9.6,[3.9,3.9,15.0]],[10.5,[9.6,7.8,14.0]],[11.4,[17,12.5,10]]];
+function flyAt(t){let i=0;while(i<FLY.length-2&&t>FLY[i+1][0])i++;const a=FLY[Math.max(0,i-1)][1],b=FLY[i][1],c=FLY[i+1][1],d=FLY[Math.min(FLY.length-1,i+2)][1],u=clamp((t-FLY[i][0])/(FLY[i+1][0]-FLY[i][0]));return b.map((v,q)=>.5*(2*v+(c[q]-a[q])*u+(2*a[q]-5*v+4*c[q]-d[q])*u*u+(3*v-a[q]-3*c[q]+d[q])*u*u*u))}
 const END=46.5,WRITE=[25.6,3.5];let crossed=false;
 function pose(){
   if(mode!=='film')return dive(zoom);
   const t=show;const w=ss(4.2,6.6,t)*(1-ss(38.6,41.6,t));
   const fin=.60*Math.pow(clamp(t/6.6),1.75),fout=.70+.30*(1-Math.pow(1-clamp((t-38)/(END-38)),2.6));
   const d=dive(t<20?fin:fout);if(w<=0)return d;
-  const e=spline(t,1),l=spline(t,2);const sky=ss(23,26,t)*(1-ss(34.5,37,t));return{e:V.mix(d.e,e,w),l:V.mix(d.l,l,w),foc:d.foc+(V.len(V.sub(l,e))-d.foc)*w,fov:d.fov+(WIDE()-d.fov)*w,ap:d.ap*(1-w)+w*(.010*(1-sky)+.002)}}
+  const e=spline(t,1),l=spline(t,2);const sky=ss(23,26,t)*(1-ss(34.5,37,t));return{e:V.mix(d.e,e,w),l:V.mix(d.l,l,w),foc:(()=>{const f=d.foc+(V.len(V.sub(l,e))-d.foc)*w,k=ss(6.4,7.3,t)*(1-ss(9.6,10.4,t));return f+(V.len(V.sub(flyAt(t),e))-f)*k})(),fov:d.fov+(WIDE()-d.fov)*w,ap:d.ap*(1-w)+w*(.010*(1-sky)+.002)}}
 
 /* ---------- drawing ---------- */
 const tx=(u,t,i,shd)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(u,i)};
@@ -529,8 +531,9 @@ function draw(){
   const wt=(show-WRITE[0])/WRITE[1],flying=mode==='film'&&wt>-.3&&wt<LINES+.4;
   for(const v of LV){if(!v.on)continue;gl.uniform4fv(u.uL,v.L);gl.uniform1f(u.uFog,v.fog);gl.uniform1f(u.uFade,v.fade);gl.uniform1f(u.uDyn,0);gl.uniformMatrix4fv(u.uMdl,false,I4);gl.bindVertexArray(gW.v);gl.drawArrays(gl.TRIANGLES,0,gW.n);
     gl.uniform1f(u.uDyn,1);for(let i=0;i<5;i++){const a=trainA-i*.113,g=i?gG:gL;gl.uniformMatrix4fv(u.uMdl,false,xf(Math.sin(a)*31,.12,Math.cos(a)*31,a));gl.bindVertexArray(g.v);gl.drawArrays(gl.TRIANGLES,0,g.n)}
-    if(v===LV[1]&&flying){const i=clamp(Math.floor(wt),0,LINES-1),k=wt-i,s=TW/40*.42+(asp<1?.42:.50),x=(k-.5)*(TW+16),y=trailY(x,i),sl=(trailY(x+1,i)-y);gl.uniformMatrix4fv(u.uMdl,false,xf(x+s*2.7,y-s*1.2+Math.sin(clock*3)*.1,TZ+1.2,0,s,0,Math.atan(sl)*.8+.05));gl.bindVertexArray(gS.v);gl.drawArrays(gl.TRIANGLES,0,gS.n)}
-    if(v===LV[1]&&mode!=='film'||v===LV[1]&&!flying){const a=clock*.21+2,s=.85;gl.uniformMatrix4fv(u.uMdl,false,xf(Math.sin(a)*21,38+Math.sin(clock*.7)*1.2,Math.cos(a)*21,a,s,0,.06));gl.bindVertexArray(gS.v);gl.drawArrays(gl.TRIANGLES,0,gS.n)}}
+    const near_=mode==='film'&&show>5.6&&show<11.4;gl.uniform1f(u.uDyn,2);if(v===LV[1]&&near_){const s=.66,p=flyAt(show),q=flyAt(show+.12),d=V.norm(V.sub(q,p)),o=V.sub(p,V.mul(d,3.4*s));gl.uniformMatrix4fv(u.uMdl,false,xf(o[0],o[1]-1.1*s+Math.sin(show*4)*.05,o[2],Math.atan2(-d[2],d[0]),s,0,Math.asin(d[1])*.8));gl.bindVertexArray(gS.v);gl.drawArrays(gl.TRIANGLES,0,gS.n)}
+    if(v===LV[1]&&flying){const i=clamp(Math.floor(wt),0,LINES-1),k=wt-i,s=TW/40*.42+(asp<1?.56:.62),x=(k-.5)*(TW+16),y=trailY(x,i),sl=(trailY(x+1,i)-y);gl.uniformMatrix4fv(u.uMdl,false,xf(x+s*2.7,y-s*1.2+Math.sin(clock*3)*.1,TZ+1.2,0,s,0,Math.atan(sl)*.8+.05));gl.bindVertexArray(gS.v);gl.drawArrays(gl.TRIANGLES,0,gS.n)}
+    if(v===LV[1]&&!flying&&!near_){const a=clock*.21+2,s=.85;gl.uniformMatrix4fv(u.uMdl,false,xf(Math.sin(a)*21,38+Math.sin(clock*.7)*1.2,Math.cos(a)*21,a,s,0,.06));gl.bindVertexArray(gS.v);gl.drawArrays(gl.TRIANGLES,0,gS.n)}}
   gl.useProgram(pSky2.p);cam(pSky2.u);tri();gl.disable(gl.DEPTH_TEST);
   if(ms){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,ms.f);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,T.s.f);gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT,gl.NEAREST)}
   // glass, lens blur
@@ -564,6 +567,7 @@ const up=e=>{ptrs.delete(e.pointerId);pinch=0;if(e.type==='pointerup'&&tapAt&&pe
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();if(mode==='free')zoomV-=clamp(e.deltaY,-60,60)*.004},{passive:false});
 addEventListener('keydown',e=>{if(mode!=='free'||$('dlg').open)return;if(e.key==='ArrowUp')zoomV+=.25;if(e.key==='ArrowDown')zoomV-=.25});
+let healed=false;
 window.stats=()=>({mode,show,clock,ready,audio:ac&&ac.state,audioT:ac&&ac.currentTime-audio0,bars:nextBar,frameMs:slow*1000,quality,zoom,err:gl.getError()});
 function celebrate(){swV=2.2;for(let i=0;i<4;i++)burst((R()*2-1)*17,25+R()*12,(R()*2-1)*12,clock+i*.22);boom(0)}
 function start(){if(!ready)return;started=true;mode='film';show=0;zoom=0;zoomV=0;crossed=false;swV=2.6;flash=CALM?0:.12;fwN=0;$('intro').classList.add('off');$('outro').classList.add('off');$('open').hidden=true;$('live').textContent=$('outTitle').textContent;audioStart()}
@@ -629,7 +633,7 @@ function whistle(){if(!ac||muted)return;const t=ac.currentTime;[784,988,1175].fo
 /* ---------- send your own ---------- */
 const link=()=>{const e=s=>encodeURIComponent(s.replace(/~/g,'').trim());const a=e($('iTo').value),b=e($('iFrom').value);
   return location.origin+location.pathname+(a||b?`#${a}${b?'~'+b:''}`:'')};
-const sync=()=>{const n=$('iTo').value.trim();$('wa').href='https://wa.me/?text='+encodeURIComponent(`${n?n+', I':'I'} made you something 🎁 Sound on, then tap to open:\n${link()}`)};
+const sync=()=>{const n=$('iTo').value.trim();$('wa').href='https://wa.me/?text='+encodeURIComponent(`Merry Christmas to you and your family${n?', '+n:''}!\n${link()}`)};
 const openMaker=()=>{sync();$('copy').textContent='Copy link';$('dlg').showModal()};
 $('make').onclick=openMaker;$('iTo').oninput=$('iFrom').oninput=sync;$('close').onclick=()=>$('dlg').close();
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(link());$('copy').textContent='Link copied'}catch{prompt('Copy this link',link())}};
@@ -644,7 +648,7 @@ function step(dt){
   const go=started?1:0;trainV+=(go*.155-trainV)*Math.min(1,dt*.6);trainA+=trainV*dt;lit+=((started?1:.55)-lit)*Math.min(1,dt*.45);
   sw+=swV*dt;swV*=Math.exp(-dt*.42);flash*=Math.exp(-dt*4);if(!ptrs.size){yaw=clamp(yaw+(yawV*=Math.exp(-dt*3)),-1.25,1.25);if(mode==='film'){yaw*=Math.exp(-dt*.6);pitch*=Math.exp(-dt*.6)}}
   if(mode==='film'){
-    if(!crossed&&show>2.7){crossed=true;whoosh()}if(show<1)whis=false;if(!whis&&show>4.6){whis=true;whistle()}
+    if(!crossed&&show>2.7){crossed=true;whoosh()}if(show<1)whis=false;if(!whis&&show>4.6){whis=true;whistle();if(ac&&!muted)for(let i=0;i<16;i++)noise(ac.currentTime+2+i*.17,.09,.11*Math.sin((i+1)/17*Math.PI),6800,'highpass',i/8-1)}
     const f0=WRITE[0]+WRITE[1]*LINES-1.2;if(show>f0+fwN*.42&&fwN<12&&show<36){fwN++;const w=Math.min(20,TW*.55);burst((R()*2-1)*w,26+R()*13,TZ-6-R()*6);if(fwN%2)boom((R()*2-1)*2,.6)}
     if(show>=END)finish()}
   lift+=((mode==='free'?1:0)-lift)*Math.min(1,dt*1.6);
@@ -654,7 +658,7 @@ function step(dt){
     while(zoom>=1){zoom-=1;whoosh()}while(zoom<0)zoom+=1}
 }
 function tick(now){requestAnimationFrame(tick);if(!last){last=now;return}const raw=(now-last)/1000;last=now;
-  if(raw<.5){slow=slow?slow*.95+raw*.05:raw;if(++seen>45&&slow>.039&&quality>.5){seen=0;quality-=.14;resize()}}
+  if(raw<.5){slow=slow?slow*.95+raw*.05:raw;if(++seen>45&&slow>.039&&quality>.5){seen=0;quality-=.14;resize()}else if(seen>150&&slow<.035&&quality<.99&&!healed){healed=true;seen=0;quality=1;resize()}}
   step(Math.min(raw,.1));draw();if(!ready){ready=true;$('open').disabled=false;$('open').textContent='Step inside'}}
 buildTag();resize();let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(resize,120)});
 if(FREEZE!==null){const Z=query.get('zoom');trainA=-.95;if(FREEZE>=0||Z){started=true;let t=0;const T1=Z?0:FREEZE;mode='film';show=0;swV=2.6;while(t<T1){step(1/30);t+=1/30}lit=Math.max(lit,.6);if(Z){mode='free';zoom=+Z;clock=9;trainA=.6;lit=1;fw.fill(-99)}}else clock=12;
