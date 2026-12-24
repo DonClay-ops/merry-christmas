@@ -40,7 +40,8 @@ button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid #f
 @keyframes breathe{50%{box-shadow:0 0 44px #ffd98a88}}
 #outro{bottom:0;padding:70px 24px max(20px,env(safe-area-inset-bottom));background:linear-gradient(#03081200,#030812d9 38%)}
 #outro h2{font:700 clamp(30px,8.4vw,54px)/1.15 var(--script);color:var(--gold);overflow-wrap:anywhere}
-#outMsg{white-space:pre-line}
+#outro #outFrom{font:700 clamp(27px,7.6vw,44px)/1.2 var(--script);color:#fff;margin:6px 0 8px;overflow-wrap:anywhere}
+#outFrom:empty{display:none}
 #outro p{font-size:16px;line-height:1.45;margin-top:4px}
 #outro .row{margin-top:14px;display:flex;gap:10px;justify-content:center;pointer-events:auto}
 #outro .row button{padding:14px 20px;font-size:16px}
@@ -71,6 +72,7 @@ dialog .acts{display:grid;gap:10px;margin-top:20px;text-align:center}
 
 <div id="outro" class="layer off">
   <h2 id="outTitle"></h2>
+  <p id="outFrom"></p>
   <p id="outMsg"></p>
   <div class="row"><button id="make">Send one to a friend</button><button id="again" class="quiet">Dive in again</button></div>
   <p id="credit"></p>
@@ -105,7 +107,8 @@ function readHash(){
   $('toName').textContent=TO?`For ${TO}`:'For you & your family';
   $('fromLine').textContent=`${FROM||'Someone'} sent you a whole world.`;
   $('outTitle').textContent=TO?`Merry Christmas, ${TO}`:'Merry Christmas to you & your family';
-  $('outMsg').textContent=(FROM?`With love from ${FROM}.\n`:'')+`${matchMedia('(pointer:coarse)').matches?'Pinch':'Scroll'} to zoom in. It never ends.`;
+  $('outFrom').textContent=FROM?`With love from ${FROM}`:'';
+  $('outMsg').textContent=`${matchMedia('(pointer:coarse)').matches?'Pinch':'Scroll'} to zoom in. It never ends.`;
   $('fallback').firstElementChild.textContent=$('outTitle').textContent;
 }
 readHash();
@@ -477,9 +480,9 @@ function resize(){
   while(gl.getError());idleD=Math.max(168,56/(Math.tan(FOV/2)*asp));buildText()}
 
 /* ---------- camera: one self-similar dive plus a spline tour ---------- */
-const WIDE=()=>asp<1?1.22:.98;let clock=0,show=-1,started=false,zoom=0,zoomV=0,yaw=0,yawV=0,pitch=0,flash=0,lit=.55,sw=0,swV=0,trainA=0,trainV=0,mode='idle';
+const WIDE=()=>asp<1?1.22:.98;let clock=0,show=-1,started=false,zoom=0,zoomV=0,yaw=0,yawV=0,pitch=0,flash=0,lit=.55,sw=0,swV=0,trainA=0,trainV=0,mode='idle',lift=0; // lift: the globe rises to make room for the closing words
 function dive(f){ // f=0 outside the big globe, f=1 outside the small one: the same picture, 50 times smaller
-  const k=Math.pow(SC,-f),P0=V.mul(V.norm([-.13,.17,1]),idleD),L0=[0,asp<1?9:11,0];let o=V.sub(P0,FIX);
+  const k=Math.pow(SC,-f),P0=V.mul(V.norm([-.13,.17,1]),idleD),L0=[0,asp<1?9-15*lift:11-30*lift,0];let o=V.sub(P0,FIX);
   const w=1-.82*ss(.34,.5,f)*(1-ss(.86,.97,f)),a=yaw*w+Math.sin(clock*.22)*.10*w,b=pitch*w;const c=Math.cos(a),s=Math.sin(a);o=[o[0]*c+o[2]*s,o[1]+V.len(o)*b,o[2]*c-o[0]*s];
   const e=V.add(FIX,V.mul(o,k));return{e,l:V.add(FIX,V.mul(V.sub(L0,FIX),k)),foc:V.len(o)*k*.97,fov:FOV+(WIDE()-FOV)*ss(.30,.52,f)*(1-ss(.62,.90,f)),ap:.034*(1-.8*ss(.25,.48,f)*(1-ss(.72,.95,f)))}}
 const KEYS=[ // time, eye, look
@@ -632,6 +635,7 @@ function step(dt){
     if(!crossed&&show>2.7){crossed=true;whoosh()}if(show<1)whis=false;if(!whis&&show>4.6){whis=true;whistle()}
     const f0=WRITE[0]+WRITE[1]*LINES-1.2;if(show>f0+fwN*.42&&fwN<12&&show<36){fwN++;const w=Math.min(20,TW*.55);burst((R()*2-1)*w,22+R()*15,TZ-6-R()*6);if(fwN%2)boom((R()*2-1)*2,.6)}
     if(show>=END)finish()}
+  lift+=((mode==='free'?1:0)-lift)*Math.min(1,dt*1.6);
   if(mode==='free'){zoomV=clamp(zoomV,-.22,.22);zoom+=zoomV*dt*2.2;zoomV*=Math.exp(-dt*2.4);
     // idle drift settles back to a clean view of the nearest globe
     if(Math.abs(zoomV)<.03&&!ptrs.size){const n=Math.round(zoom);zoom+=(n-zoom)*Math.min(1,dt*.55)}
@@ -641,7 +645,7 @@ function tick(now){requestAnimationFrame(tick);if(!last){last=now;return}const r
   if(raw<.5){slow=slow?slow*.95+raw*.05:raw;if(++seen>45&&slow>.039&&quality>.5){seen=0;quality-=.14;resize()}}
   step(Math.min(raw,.1));draw();if(!ready){ready=true;$('open').disabled=false;$('open').textContent='Step inside'}}
 buildTag();resize();let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(resize,120)});
-if(FREEZE!==null){const Z=query.get('zoom');trainA=-.95;if(FREEZE>=0||Z){started=true;let t=0;const T1=Z?0:FREEZE;mode='film';show=0;swV=2.6;while(t<T1&&mode==='film'){step(1/30);t+=1/30}lit=Math.max(lit,.6);if(Z){mode='free';zoom=+Z;clock=9;trainA=.6;lit=1;fw.fill(-99)}}else clock=12;
+if(FREEZE!==null){const Z=query.get('zoom');trainA=-.95;if(FREEZE>=0||Z){started=true;let t=0;const T1=Z?0:FREEZE;mode='film';show=0;swV=2.6;while(t<T1){step(1/30);t+=1/30}lit=Math.max(lit,.6);if(Z){mode='free';zoom=+Z;clock=9;trainA=.6;lit=1;fw.fill(-99)}}else clock=12;
   $('mute').hidden=query.has('bare');$('open').hidden=started||query.has('bare');$('intro').hidden=started||query.has('bare');if(query.has('bare'))$('outro').hidden=true;$('outro').style.transition='none';draw();ready=true;$('open').disabled=false;$('open').textContent='Step inside'}
 else{trainA=-.95;requestAnimationFrame(tick);route()}
 </script>
